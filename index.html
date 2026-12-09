@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>NEON RUINS — Dungeon Raid</title>
+<meta name="claude:search" content="A pixel-art roguelike dungeon shooter played in the browser. Pick one of three heroes, clear rooms of enemy waves behind locked doors, collect weapons from chests and a shop, and defeat a boss every third stage. Neon top-down twin-stick action with a minimap, buff modules and touch controls.">
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -575,7 +576,7 @@ function nextStage(){
 }
 function gameOver(){
   state='over';
-  const best=Math.max(+(localStorage.getItem('nr_best')||0),stage); try{localStorage.setItem('nr_best',best);}catch(e){}
+  let best=stage; try{ best=Math.max(+(localStorage.getItem('nr_best')||0),stage); localStorage.setItem('nr_best',best); }catch(e){}
   $('endStats').innerHTML=`<br>${hero.name} · 도달 스테이지 <b style="color:#ffd36a">${stageLabel()}</b><br>처치한 적: ${kills} · 생존 시간: ${Math.floor(runTime/60)}분 ${Math.floor(runTime%60)}초<br>보유 코인: ${player.coins} · 모듈 ${ownedBuffs.length}개<br><br>최고 기록: 스테이지 ${Math.ceil(best/3)}-${(best-1)%3+1}`;
   $('pauseBtn').classList.add('hidden');
   showModal('endModal');
