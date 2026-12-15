@@ -26,7 +26,7 @@
   #heroCards { display:flex; gap:8px; margin-top:14px; }
   .hero { flex:1; min-width:0; background:#24272f; border:2px solid #24272f; padding:10px 6px; cursor:pointer; }
   .hero.sel { border-color:#f2c14e; }
-  .hero canvas { width:64px; height:84px; margin:0 auto 6px; cursor:pointer; image-rendering:pixelated; }
+  .hero canvas { width:64px; height:80px; margin:0 auto 6px; cursor:pointer; image-rendering:pixelated; }
   .hero .hn { color:#f2efe6; }
   .hero .hs { color:#a8a59c; margin-top:4px; line-height:1.6; }
   .hero .hk { color:#f2c14e; margin-top:6px; line-height:1.6; }
@@ -52,7 +52,7 @@
   @media (pointer:coarse) { #touchControls { display:block; } }
   @media (max-height:520px) {
     .keys { display:none; }
-    .hero canvas { width:40px; height:52px; }
+    .hero canvas { width:48px; height:60px; }
     .hero { padding:6px; }
     h1 { font-size:24px; }
     button { margin-top:8px; padding:8px 18px; }
@@ -237,66 +237,94 @@ const M = {
 const DARK='#1c1820', EYE_R='#ff4b4b', EYE_Y='#ffe25a', EYE_G='#d8ff6a';
 
 
-// heroes: idle and two walking frames
+// heroes: idle and two walking frames. Bodies are drawn as the left half and mirrored,
+// then a few one-sided highlights are set with put().
+function put(rows,list){ rows=rows.slice(); for(const [x,y,ch] of list) rows[y]=rows[y].slice(0,x)+ch+rows[y].slice(x+1); return rows; }
 function heroFrames(body,mats){
   const f=legs=>sprite(body.concat(legs),mats);
-  return { idle:f(["...dd....dd...","...dd....dd...","..sss....sss.."]),
-           a:f(["...dd....dd...","..sss....dd...",".........sss.."]),
-           b:f(["...dd....dd...","...dd....sss..","..sss........."]) };
+  return { idle:f([".....dddd....dddd.....",".....dddd....dddd.....",".....dddd....dddd.....","....sssss....sssss...."]),
+           a:f([".....dddd....dddd.....",".....dddd....dddd.....","....sssss....dddd.....",".............sssss...."]),
+           b:f([".....dddd....dddd.....",".....dddd....dddd.....",".....dddd....sssss....","....sssss............."]) };
 }
 const HERO_ART = {
-  vanguard: { body:[
-    "......rr......",
-    ".....rrr......",
-    "...aaaaaaaa...",
-    "..aAaaaaaaaa..",
-    ".aaaaaaaaaaaa.",
-    ".aakkkkkkkkaa.",
-    ".aakvvvvvvkaa.",
-    ".aakvvvvvvkaa.",
-    ".aakkkkkkkkaa.",
-    "..aaaaaaaaaa..",
-    "...aaaaaaaa...",
-    ".ppbbbggbbbpp.",
-    ".ppbbbggbbbpp.",
-    "..bbbbbbbbbb..",
-    "..bllllllllb..",
-    "..bbbbbbbbbb..",
-  ], mats:{ r:M.plume, a:M.steel, A:'#ffffff', k:DARK, v:M.visor, p:M.steel, b:M.blue, g:M.gold, l:M.leather, d:M.cloth, s:M.iron } },
-  ranger: { body:[
-    ".....gggg.....",
-    "...gggggggg...",
-    "..gggggggggg..",
-    ".gggggggggggg.",
-    ".ggkkkkkkkkgg.",
-    ".ggkkekkekkgg.",
-    ".ggkkkkkkkkgg.",
-    "..gggkkkkggg..",
-    "..cccccccccc..",
-    "...cccccccc...",
-    "..gggggggggg..",
-    ".gggggggggggg.",
-    ".ggllllllllgg.",
-    ".gggggggggggg.",
-    "..gggggggggg..",
-  ], mats:{ g:M.green, k:DARK, e:EYE_G, c:M.tan, l:M.leather, d:M.cloth, s:M.leather } },
-  engineer: { body:[
-    "....yyyyyy....",
-    "...yyyyyyyy...",
-    "..yyyyyyyyyy..",
-    ".YYYYYYYYYYYY.",
-    "..ffffffffff..",
-    "..kookffkook..",
-    "..kookffkook..",
-    "..ffffffffff..",
-    "...ffffffff...",
-    "..uuuuuuuuuu..",
-    ".uuuuuwwuuuuu.",
-    ".uuuuuuuuuuuu.",
-    ".ulllyllllylu.",
-    ".uuuuuuuuuuuu.",
-    "..uuuuuuuuuu..",
-  ], mats:{ y:M.gold, Y:mat('#e0a838','#c08a28','#8a5e18'), f:M.skin, k:DARK, o:M.visor, u:M.orange, w:M.white, l:M.leather, d:M.cloth, s:M.leather } },
+  vanguard: { body:put(sym([
+    "..........r",
+    ".........rr",
+    "........rrr",
+    "......aaaaa",
+    "....aaaaaaa",
+    "...aaaaaaaa",
+    "..aaaaaaaaa",
+    "..aaaaaaaaa",
+    "..aakkkkkkk",
+    "..aakvvvvvv",
+    "..aakvvvvvv",
+    "..aakkkkkkk",
+    "..aaaaaaaaa",
+    "..aaaaaaaaa",
+    "...aaaaaaaa",
+    "....aaaaaaa",
+    ".ppp.bbbbbg",
+    "pppppbbbbbg",
+    "ppppbbbbbbb",
+    ".pp.bbbbbbb",
+    ".hh.bbbbbbb",
+    ".hh.bllllll",
+    "....bbbbbbb",
+    "....bbbbbbb",
+  ]),[[5,4,'A'],[4,5,'A'],[6,9,'V'],[7,9,'V'],[6,10,'V'],[10,21,'g'],[11,21,'g']]),
+    mats:{ r:M.plume, a:M.steel, A:'#ffffff', k:DARK, v:M.visor, V:'#ffffff', p:M.steel, h:M.steel, b:M.blue, g:M.gold, l:M.leather, d:M.cloth, s:M.iron } },
+  ranger: { body:put(sym([
+    "..........g",
+    "........ggg",
+    "......ggggg",
+    ".....gggggg",
+    "....ggggggg",
+    "...gggggggg",
+    "..ggggggggg",
+    "..gggkkkkkk",
+    "..ggkkkkkkk",
+    "..ggkkkeekk",
+    "..ggkkkeekk",
+    "..ggkkkkkkk",
+    "..gggkkkkkk",
+    "...cccccccc",
+    "..ccccccccc",
+    "...gggggggg",
+    "..ggggggggg",
+    ".hggggggggg",
+    ".hggggggggg",
+    "..gglllllll",
+    "..ggggggggg",
+    "...gggggggg",
+    "....ggggggg",
+  ]),[[7,2,'G'],[5,3,'G'],[4,4,'G'],[7,9,'E'],[13,9,'E'],[10,19,'q'],[11,19,'q']]),
+    mats:{ g:M.green, G:'#c4ecac', k:DARK, e:EYE_G, E:'#ffffff', c:M.tan, h:M.leather, l:M.leather, q:M.gold, d:M.cloth, s:M.leather } },
+  engineer: { body:put(sym([
+    "........yyy",
+    "......yyyyy",
+    ".....yyyyyy",
+    "....yyyyyyy",
+    "....yyyyyyy",
+    "..OOOOOOOOO",
+    "...ffffffff",
+    "..fkkkkkfff",
+    "..fkoookfff",
+    "..fkoookfff",
+    "..fkkkkkfff",
+    "...ffffffff",
+    "...ffffffmm",
+    "....fffffff",
+    "...uuuuuuuu",
+    "..uuuuuuuww",
+    ".huuuuuuuww",
+    ".huuuuuuuuu",
+    ".huuuuuuuuu",
+    "..ullllylll",
+    "..uuuuuuuuu",
+    "...uuuuuuuu",
+  ]),[[7,1,'Y'],[6,2,'Y'],[5,3,'Y'],[4,8,'Q'],[15,8,'Q']]),
+    mats:{ y:M.gold, Y:'#fff3c4', O:mat('#e0a838','#c08a28','#8a5e18'), f:M.skin, k:DARK, o:M.visor, Q:'#ffffff', m:mat('#c87a5a','#9a5a40','#6a3a28'), u:M.orange, w:M.white, h:M.leather, l:M.leather, d:M.cloth, s:M.leather } },
 };
 
 // enemies: two frames each
@@ -823,7 +851,7 @@ function decorate(r){
 
 // run flow
 function newPlayer(h){
-  return { x:0,y:0,r:10, hp:h.hp,maxHp:h.hp, armor:h.armor,maxArmor:h.armor, energy:h.energy,maxEnergy:h.energy,
+  return { x:0,y:0,r:13, hp:h.hp,maxHp:h.hp, armor:h.armor,maxArmor:h.armor, energy:h.energy,maxEnergy:h.energy,
     weapons:h.start.slice(), cur:0, angle:0, invuln:0, dashT:0, dashCd:0, dx:0,dy:0, skillCd:0, skillT:0, armorT:0, armorTick:0,
     fireCd:0, recoil:0, swing:0, swingDir:1, walkT:0, moving:false, coins:0,
     speedMul:1, dmgMul:1, crit:h.crit, cdMul:1, bounce:0, killEnergy:0, revives:0, armorRegen:1, meleeMul:1, coinMul:1 };
@@ -1001,12 +1029,12 @@ function tryFire(){
     if(w.parallel){ const off=(i-(w.count-1)/2)*w.parallel; ox=Math.cos(a+Math.PI/2)*off; oy=Math.sin(a+Math.PI/2)*off; ang=a+rand(-w.spread/2,w.spread/2); }
     else if(w.count>1) ang=a+(i/(w.count-1)-.5)*w.spread+rand(-.05,.05);
     const crit=Math.random()<p.crit, sp=w.speed*(w.count>1&&!w.parallel?rand(.85,1.1):1);
-    bullets.push({ x:p.x+Math.cos(a)*18+ox, y:p.y+2+Math.sin(a)*18+oy, vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp, life:w.life, r:w.r,
+    bullets.push({ x:p.x+Math.cos(a)*24+ox, y:p.y+Math.sin(a)*24+oy, vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp, life:w.life, r:w.r,
       dmg:Math.max(1,Math.round(w.dmg*dmgMul*(crit?2:1))), crit, color:w.color, pierce:!!w.pierce, hits:w.pierce?new Set():null,
       bounce:(w.bounce||0)+p.bounce, explode:w.explode||0 });
   }
   p.recoil=w.kick||2; shake=Math.max(shake,(w.kick||0)*.8);
-  for(let i=0;i<4;i++)particles.push({x:p.x+Math.cos(a)*24,y:p.y+2+Math.sin(a)*24,vx:Math.cos(a+rand(-.6,.6))*rand(40,140),vy:Math.sin(a+rand(-.6,.6))*rand(40,140),life:.1,max:.1,size:rand(2,4),color:w.color});
+  for(let i=0;i<4;i++)particles.push({x:p.x+Math.cos(a)*30,y:p.y+Math.sin(a)*30,vx:Math.cos(a+rand(-.6,.6))*rand(40,140),vy:Math.sin(a+rand(-.6,.6))*rand(40,140),life:.1,max:.1,size:rand(2,4),color:w.color});
   sfx(w.sound);
 }
 function melee(w,a){
@@ -1342,8 +1370,8 @@ function updatePickups(dt){
         else { p.coins+=p.coinMul; sfx('coin'); } }
     } else if(k.kind==='hp'||k.kind==='mp'){
       if(d<p.r+10&&k.t>.3){
-        if(k.kind==='hp'&&p.hp<p.maxHp){ k.dead=true; p.hp=Math.min(p.maxHp,p.hp+2); texts.push({x:p.x,y:p.y-24,txt:'+2',color:'#e0584f',t:.8,max:.8}); sfx('pick'); }
-        if(k.kind==='mp'){ k.dead=true; p.energy=Math.min(p.maxEnergy,p.energy+100); texts.push({x:p.x,y:p.y-24,txt:'+100',color:'#5a9ee0',t:.8,max:.8}); sfx('pick'); }
+        if(k.kind==='hp'&&p.hp<p.maxHp){ k.dead=true; p.hp=Math.min(p.maxHp,p.hp+2); texts.push({x:p.x,y:p.y-48,txt:'+2',color:'#e0584f',t:.8,max:.8}); sfx('pick'); }
+        if(k.kind==='mp'){ k.dead=true; p.energy=Math.min(p.maxEnergy,p.energy+100); texts.push({x:p.x,y:p.y-48,txt:'+100',color:'#5a9ee0',t:.8,max:.8}); sfx('pick'); }
       }
     }
   }
@@ -1458,15 +1486,15 @@ function outline(s,x,y,left,col,sc=1,sx=1,sy=1){
 }
 function drawPlayer(){
   const p=player; if(state==='dying'||p.hp<=0&&state!=='playing')return;
-  const left=Math.cos(p.angle)<0, x=Math.round(p.x), y=Math.round(p.y), feet=y+12;
+  const left=Math.cos(p.angle)<0, x=Math.round(p.x), y=Math.round(p.y), feet=y+20;
   if(p.invuln>0&&p.dashT<=0&&Math.floor(gameT*20)%2===0)ctx.globalAlpha=.45;
-  drawShadow(x,feet,11);
+  drawShadow(x,feet,16);
   const w=curW(), behind=Math.sin(p.angle)<-.3;
   const gunDraw=()=>{
     if(w.type==='melee'){
       let a=p.angle; if(p.swing>0){ const k=1-p.swing/.16; a=p.angle+p.swingDir*(-w.arc/2+w.arc*k); }
-      drawWeapon(player.weapons[p.cur],x,y-2,a,left);
-    } else drawWeapon(player.weapons[p.cur],x+(left?-4:4),y-2,p.angle,left,p.recoil);
+      drawWeapon(player.weapons[p.cur],x,y+2,a,left);
+    } else drawWeapon(player.weapons[p.cur],x+(left?-12:12),y+4,p.angle,left,p.recoil);
   };
   if(behind)gunDraw();
   const step=Math.floor(p.walkT/Math.PI)%2, fr=p.moving?(step?hero.frames.a:hero.frames.b):hero.frames.idle;
